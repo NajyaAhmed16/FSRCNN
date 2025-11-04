@@ -14,27 +14,29 @@ print("=" * 60)
 # Extract a sample image from your dataset
 print("\n📦 Extracting sample ultrasound from dataset...")
 try:
-    zip_path = r"C:\Users\najya\OneDrive\Desktop\My Projects\FSRCNN\archive (1).zip"
-    with zipfile.ZipFile(zip_path, 'r') as z:
-        # Get first PNG image
-        image_files = [f for f in z.namelist() if f.endswith('.png') or f.endswith('.jpg')]
-        if not image_files:
-            print("❌ No images found in dataset")
-            exit(1)
-        
-        # Extract and save sample
-        sample_file = image_files[0]
-        img_data = z.read(sample_file)
-        img = Image.open(BytesIO(img_data))
-        
-        # Save as test image
-        test_path = 'test_ultrasound_sample.png'
-        img.save(test_path)
-        print(f"✅ Sample extracted: {sample_file}")
-        print(f"   Size: {img.size[0]}x{img.size[1]} pixels")
-        print(f"   Saved as: {test_path}")
+    # Use the unzipped dataset folder instead of ZIP
+    import glob
+    import os
+    
+    dataset_folder = r"C:\Users\najya\OneDrive\Desktop\My Projects\FSRCNN\dataset"
+    image_files = glob.glob(os.path.join(dataset_folder, '**', '*.png'), recursive=True)
+    image_files.extend(glob.glob(os.path.join(dataset_folder, '**', '*.jpg'), recursive=True))
+    
+    if not image_files:
+        raise FileNotFoundError("No images found")
+    
+    # Get first image
+    sample_file = image_files[0]
+    img = Image.open(sample_file)
+    
+    # Save as test image
+    test_path = 'test_ultrasound_sample.png'
+    img.save(test_path)
+    print(f"✅ Sample extracted: {os.path.basename(sample_file)}")
+    print(f"   Size: {img.size[0]}x{img.size[1]} pixels")
+    print(f"   Saved as: {test_path}")
 
-except FileNotFoundError:
+except (FileNotFoundError, Exception) as e:
     print("❌ Dataset not found. Please check the path.")
     print("💡 You can use any ultrasound image instead!")
     exit(1)

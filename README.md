@@ -37,11 +37,12 @@ pip install torch torchvision pillow matplotlib scikit-image
 
 ### 2. Prepare Your Data
 
-Place your ultrasound image datasets in ZIP format:
-- `archive (1).zip`
-- `archive (2).zip`
+Place your ultrasound images dataset in the `dataset/` folder. The system supports:
+- Unzipped folders with images
+- ZIP files (will be automatically extracted)
+- Multiple folders or ZIP files
 
-Update the paths in the training scripts accordingly.
+The current dataset contains 12,400 fetal ultrasound images.
 
 ### 3. Test Data Loading
 
@@ -117,12 +118,12 @@ The FSRCNN model consists of:
 ## 📊 Training Configuration
 
 ### Default Hyperparameters:
-- **Batch Size**: 8
+- **Batch Size**: 16 (GPU) / 4 (CPU)
 - **Learning Rate**: 1e-3
 - **Optimizer**: Adam with weight decay (1e-4)
 - **Loss Function**: MSE Loss
 - **Scheduler**: StepLR (gamma=0.5, step_size=10)
-- **Epochs**: 50
+- **Epochs**: 30
 
 ### Training Features:
 - Automatic mixed precision training

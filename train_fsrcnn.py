@@ -331,7 +331,7 @@ def main():
         NUM_WORKERS = 0  # No parallel loading on CPU
         print(f"💻 CPU Training Mode")
     
-    NUM_EPOCHS = 50
+    NUM_EPOCHS = 30
     SCALE_FACTOR = 2
     
     print(f"📋 Training Configuration:")
@@ -339,11 +339,10 @@ def main():
     print(f"   Batch Size: {BATCH_SIZE}")
     print(f"   Epochs: {NUM_EPOCHS}")
     
-    # Data paths
-    zip_paths = [
-        r"C:\Users\najya\OneDrive\Desktop\My Projects\FSRCNN\archive (1).zip",
-        r"C:\Users\najya\OneDrive\Desktop\My Projects\FSRCNN\archive (2).zip"
-    ]
+    # Data path - Your 12k images dataset
+    data_path = r"C:\Users\najya\OneDrive\Desktop\My Projects\FSRCNN\dataset"
+    
+    print(f"\n📂 Dataset location: {data_path}")
     
     # Data transforms
     transform = transforms.Compose([
@@ -353,7 +352,7 @@ def main():
     ])
     
     # Create dataset
-    dataset = UltrasoundSRDataset(zip_paths, upscale_factor=SCALE_FACTOR, transform=transform)
+    dataset = UltrasoundSRDataset(data_path, upscale_factor=SCALE_FACTOR, transform=transform)
     print(f"Total images: {len(dataset)}")
     
     # Split dataset (80% train, 20% validation)

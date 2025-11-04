@@ -1,0 +1,58 @@
+# Dataset folder - DO NOT UPLOAD
+dataset/
+dataset.zip
+*.zip
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Large image files (test outputs only, keep code)
+*.png
+!README_images/
+
+# Checkpoint files (large models)
+checkpoints/best_model.pth
+checkpoints/model_*.pth
+*.pth
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Build/dist folders
+build/
+dist/
+*.egg-info/
+
+# Environment files
+.env
+.env.local
+config.local.py

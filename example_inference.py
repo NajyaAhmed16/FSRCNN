@@ -12,22 +12,44 @@ enhancer = FSRCNNInference(
     device='cuda'  # Use 'cpu' if no GPU available
 )
 
-# Example 1: Enhance a single image
+# Example 1: Enhance a single image (with downsampling first)
 print("\n" + "="*60)
-print("Example 1: Enhance a single image")
+print("Example 1: Enhance a single image (LR → 2x SR)")
 print("="*60)
 
 # Replace with your actual image path
-image_path = '"C:\Users\najya\OneDrive\Desktop\My Projects\FSRCNN\ul test.jpg"
-# Enhance and save
+image_path = "C:/Users/najya/OneDrive/Desktop/My Projects/FSRCNN/Patient00305_Plane6_1_of_3.png"
 
 try:
+    # First, load and downsample the original image to create LR version
+    original = Image.open(image_path).convert('L')
+    print(f"Original image size: {original.size}")
+    
+    # Create low-resolution version (divide by 2)
+    lr_size = (original.width // 2, original.height // 2)
+    lr_image = original.resize(lr_size, Image.BICUBIC)
+    print(f"Low-res downsampled size: {lr_image.size}")
+    
+    # Save the LR version temporarily
+    lr_image.save('lr_input.png')
+    
+    # Now enhance the LR image with FSRCNN
     enhanced_image = enhancer.enhance_image(
-        image_path=image_path,
+        image_path='lr_input.png',
         save_path='enhanced_output.png',
         show=True  # Display comparison
     )
+    
+    # Also get bicubic upscale for comparison
+    bicubic_upsampled = lr_image.resize((lr_image.width * 2, lr_image.height * 2), Image.BICUBIC)
+    bicubic_upsampled.save('bicubic_output.png')
+    
     print("✅ Image enhanced successfully!")
+    print(f"   ➜ LR input: lr_input.png")
+    print(f"   ➜ FSRCNN output: enhanced_output.png")
+    print(f"   ➜ Bicubic baseline: bicubic_output.png")
+    print(f"   ➜ Original: {image_path}")
+    
 except FileNotFoundError:
     print(f"⚠️  Image not found: {image_path}")
     print("Please update 'image_path' with a valid ultrasound image path")

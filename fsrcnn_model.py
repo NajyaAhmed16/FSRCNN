@@ -76,7 +76,10 @@ class FSRCNN(nn.Module):
                 nn.init.constant_(m.weight, 0.2)
     
     def forward(self, x):
-        """Forward pass"""
+        """Forward pass with residual learning"""
+        # First, upsample input using transposed convolution as residual
+        residual = F.interpolate(x, scale_factor=self.scale_factor, mode='bilinear', align_corners=False)
+        
         # Feature extraction with PReLU activation
         out = self.prelu1(self.feature_extraction(x))
         
@@ -91,6 +94,12 @@ class FSRCNN(nn.Module):
         
         # Deconvolution (final upsampling)
         out = self.deconv(out)
+        
+        # Add residual connection (upsampled input)
+        out = out + residual
+        
+        # Clamp output to valid range
+        out = torch.clamp(out, 0, 1)
         
         return out
 

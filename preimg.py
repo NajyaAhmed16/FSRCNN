@@ -1,6 +1,8 @@
 # main.py
 
 import zipfile
+import os
+import glob
 from PIL import Image
 from io import BytesIO
 import matplotlib.pyplot as plt
@@ -11,35 +13,62 @@ from torchvision import transforms
 
 
 # -------------------------
-# Dataset Class (multi-zip)
+# Dataset Class (supports both folders and ZIP files)
 # -------------------------
 class UltrasoundSRDataset(Dataset):
-    def __init__(self, zip_paths, upscale_factor=2, transform=None):
-        if isinstance(zip_paths, str):
-            zip_paths = [zip_paths]  # handle single path case
-        self.zip_paths = zip_paths
+    def __init__(self, data_paths, upscale_factor=2, transform=None):
+        """
+        Args:
+            data_paths: Can be:
+                - Single folder path (str): "path/to/images/"
+                - List of folder paths: ["folder1/", "folder2/"]
+                - Single ZIP file: "data.zip"
+                - List of ZIP files: ["data1.zip", "data2.zip"]
+            upscale_factor: Scale factor for super-resolution
+            transform: Torchvision transforms
+        """
+        if isinstance(data_paths, str):
+            data_paths = [data_paths]
+        
         self.upscale_factor = upscale_factor
         self.transform = transform
-        self.image_index = []  # (zip_path, file_name) pairs
-
-        # Collect all image files from all ZIPs
-        for zpath in zip_paths:
-            with zipfile.ZipFile(zpath, 'r') as zip_ref:
-                files = [
-                    f for f in zip_ref.namelist()
-                    if f.endswith('.png') or f.endswith('.jpg')
-                ]
-                for f in files:
-                    self.image_index.append((zpath, f))
+        self.image_paths = []
+        
+        # Collect all image files from folders or ZIPs
+        for path in data_paths:
+            if os.path.isdir(path):
+                # It's a folder - collect all images
+                print(f"📁 Loading from folder: {path}")
+                image_extensions = ['*.png', '*.jpg', '*.jpeg', '*.bmp', '*.PNG', '*.JPG']
+                for ext in image_extensions:
+                    self.image_paths.extend(glob.glob(os.path.join(path, '**', ext), recursive=True))
+            elif path.endswith('.zip'):
+                # It's a ZIP file - collect from ZIP
+                print(f"📦 Loading from ZIP: {path}")
+                with zipfile.ZipFile(path, 'r') as zip_ref:
+                    files = [f for f in zip_ref.namelist() 
+                            if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+                    for f in files:
+                        self.image_paths.append(('ZIP', path, f))
+        
+        print(f"✅ Total images loaded: {len(self.image_paths)}")
 
     def __len__(self):
-        return len(self.image_index)
+        return len(self.image_paths)
 
     def __getitem__(self, idx):
-        zip_path, file_name = self.image_index[idx]
-        with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-            img_data = zip_ref.read(file_name)
-            hr_image = Image.open(BytesIO(img_data)).convert("L")
+        img_path = self.image_paths[idx]
+        
+        # Load image from folder or ZIP
+        if isinstance(img_path, tuple) and img_path[0] == 'ZIP':
+            # Load from ZIP
+            _, zip_path, file_name = img_path
+            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+                img_data = zip_ref.read(file_name)
+                hr_image = Image.open(BytesIO(img_data)).convert("L")
+        else:
+            # Load from folder
+            hr_image = Image.open(img_path).convert("L")
 
         # Resize to fixed dimensions (256x256 for consistency)
         target_size = (256, 256)
