@@ -56,3 +56,5 @@ dist/
 .env
 .env.local
 config.local.py
+
+*.zip
